@@ -2092,6 +2092,17 @@ class TestFPClass:
         assert_equal(np.isfinite(arr_f64[::stride]), finite[::stride])
 
     @pytest.mark.parametrize("dtype", ['d', 'f'])
+    @pytest.mark.parametrize("ufunc", [np.isnan, np.isinf, np.isfinite, np.signbit])
+    @pytest.mark.parametrize("in_step, out_step", [(1, 2), (2, 2), (3, 5), (1, -2)])
+    def test_fp_noncontiguous_out(self, dtype, ufunc, in_step, out_step):
+        # Long enough to reach the unrolled SIMD loop as well as its tail
+        data = np.resize(np.array([1.0, np.nan, np.inf, -np.inf, -1.0, -0.0, 0.0],
+                                  dtype=dtype), 151 * in_step)[::in_step]
+        out = np.zeros(151 * abs(out_step), dtype=bool)[::out_step]
+        ufunc(data, out=out)
+        assert_equal(out, [ufunc(x) for x in data])
+
+    @pytest.mark.parametrize("dtype", ['d', 'f'])
     def test_fp_noncontiguous(self, dtype):
         data = np.array([np.nan, -np.nan, np.inf, -np.inf, -1.0,
                             1.0, -0.0, 0.0, 2.2251e-308,

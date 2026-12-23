@@ -458,8 +458,8 @@ static void simd_unary_@kind@_@TYPE@_@STYPE@_@DTYPE@
             // Results are packed, so we can just loop over them
             npy_uint8 lane[npyv_nlanes_u8];
             npyv_store_u8(lane, r);
-            for (int ln=0; (ln * sizeof(npyv_lanetype_@sfx@)) < npyv_nlanes_u8; ++ln){
-                op[ln * ostride] = lane[ln * sizeof(npyv_lanetype_@sfx@)];
+            for (int ln = 0; ln < npyv_nlanes_u8; ++ln) {
+                op[ln * ostride] = lane[ln];
             }
         #endif // @DTYPE@ == CONTIG
     }
